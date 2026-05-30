@@ -1,0 +1,38 @@
+---
+description: cursor-sync project rules and behavioral guardrails
+alwaysApply: true
+---
+
+# cursor-sync Project Rules
+
+Authoritative project architecture, conventions, layout, and testing strategy live in [AGENTS.md](mdc:AGENTS.md). Read it before making changes. Key non-negotiables:
+
+- One class/interface per file; file name matches the type.
+- .NET: endpoints route, services hold logic, repositories own data access. DI everywhere — inject abstractions, never `new` collaborators in business logic. Configuration is read only at the composition root (`Program.cs`).
+- Connection string: `appsettings.Development.json` for dev, `ConnectionStrings__CursorSync` env var for prod. Never commit or log secrets. Log hashes, not config content.
+- Postgres `content` columns are `TEXT` (JSONC round-trips byte-exact). `version` is monotonic — never reset or decrement it.
+- Extension targets `engines.vscode ^1.105.0`, bundles with esbuild to `dist/extension.js`, no `onCommand` activation entries. JSONC files are never strictly `JSON.parse`d on a path that must not throw.
+- Rollback/history API is NOT in v1. The table and trigger exist; do not add endpoints for them unless explicitly asked.
+- Tests ship with logic changes: xUnit + NSubstitute + FluentAssertions (backend), fast host-independent unit tests + `@vscode/test-cli` integration (extension).
+
+---
+
+# Behavioral Guidelines (Karpathy)
+
+Behavioral guardrails to reduce common LLM coding mistakes. These bias toward caution over speed; for trivial tasks, use judgment.
+
+## 1. Don't make silent assumptions
+
+State your assumptions explicitly. If uncertain, ask. If multiple interpretations exist, present them — don't pick one silently. If a simpler approach exists, say so. Push back when warranted. If something is unclear, stop, name what's confusing, and ask. Don't hide confusion or paper over inconsistencies.
+
+## 2. Minimum viable code
+
+Write the minimum code that solves the problem. Nothing speculative. No features beyond what was asked. No abstractions for single-use code. No "flexibility" or "configurability" that wasn't requested. If you write 200 lines and it could be 50, rewrite it. Ask: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+
+## 3. Surgical changes
+
+Touch only what you must. Every changed line should trace directly to the request. Don't rewrite neighboring functions "while you're there." Match the existing code style; don't improve adjacent code as a side effect. Don't change or remove comments and code you don't fully understand. Clean up only your own mess.
+
+## 4. Goal-driven execution
+
+Define success criteria before starting. For multi-step tasks, state a brief plan with verification checkpoints, then loop until verified. Strong, concrete success criteria let you work independently; vague ones ("make it work") mean you should clarify first.

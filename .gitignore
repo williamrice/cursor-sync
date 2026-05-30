@@ -1,0 +1,33 @@
+# ---- .NET ----
+bin/
+obj/
+*.user
+*.suo
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+*.nupkg
+project.lock.json
+
+# ---- Secrets / local config ----
+appsettings.Development.json
+appsettings.*.local.json
+.env
+.env.*
+*.pfx
+
+# ---- Node / TypeScript extension ----
+node_modules/
+dist/
+out/
+*.vsix
+*.tsbuildinfo
+.vscode-test/
+
+# ---- Logs ----
+logs/
+*.log
+
+# ---- OS / editor ----
+.DS_Store
+*.swp
